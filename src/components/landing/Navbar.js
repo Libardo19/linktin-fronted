@@ -24,10 +24,10 @@ export default function Navbar() {
 
       <div className="flex items-center gap-8 flex-1">
         {[
-          { label: 'Buscar empleo', href: '#' },
-          { label: 'Empresas', href: '#' },
-          { label: 'Cómo funciona', href: '#' },
-          { label: 'Precios', href: '#' },
+          { label: 'Buscar empleo', href: '/auth/register?tipo=candidato' },
+          { label: 'Empresas', href: '/auth/register?tipo=empresa' },
+          { label: 'Cómo funciona', href: '#como-funciona' },
+          { label: 'La plataforma', href: '#plataforma' },
         ].map((link) => (
           <Link key={link.label} href={link.href} className="no-underline text-sm text-slate-600 font-medium hover:text-slate-900 transition">
             {link.label}
