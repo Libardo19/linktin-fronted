@@ -7,6 +7,12 @@ export const matchService = {
         return data.data;
     },
 
+    // Swipe a la izquierda: la oferta no vuelve a aparecer
+    descartar: async (ofertaId) => {
+        const { data } = await api.post(`/api/matches/descartar/${ofertaId}`);
+        return data.data;
+    },
+
     retirarLike: async (matchId) => {
         const { data } = await api.patch(`/api/matches/${matchId}/retirar`);
         return data.data;
@@ -19,6 +25,12 @@ export const matchService = {
 
     misMatches: async () => {
         const { data } = await api.get("/api/matches/mis_matches");
+        return data.data;
+    },
+
+    // Detalle de un match (candidato dueño, empresa dueña o admin)
+    getDetalle: async (matchId) => {
+        const { data } = await api.get(`/api/matches/${matchId}`);
         return data.data;
     },
 

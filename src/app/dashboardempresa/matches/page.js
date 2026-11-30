@@ -143,7 +143,7 @@ export default function EmpresaMatchesPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="match" notificationCount={counts.pendiente} type="empresa" />
+      <GlobalNavigation activeTab="match" type="empresa" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="grid grid-cols-12 gap-6">
@@ -236,7 +236,9 @@ export default function EmpresaMatchesPage() {
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-3">
                             <h3 className="font-semibold text-slate-900">
-                              {candidato ? `${candidato.nombres} ${candidato.apellidos}` : 'Candidato'}
+                              <Link href={`/dashboardempresa/matches/${match.id_match}`} className="hover:text-blue-600">
+                                {candidato ? `${candidato.nombres} ${candidato.apellidos}` : 'Candidato'}
+                              </Link>
                             </h3>
                             <Badge className={statusColors[estadoActual] || 'bg-slate-100 text-slate-700'}>
                               {statusLabels[estadoActual] || estadoActual}
@@ -279,10 +281,12 @@ export default function EmpresaMatchesPage() {
 
                         {/* Actions */}
                         <div className="flex flex-col gap-2">
-                          <Button size="sm" variant="outline">
-                            <Eye className="h-4 w-4 mr-1" />
-                            Profile
-                          </Button>
+                          <Link href={`/dashboardempresa/matches/${match.id_match}`}>
+                            <Button size="sm" variant="outline" className="w-full">
+                              <Eye className="h-4 w-4 mr-1" />
+                              Ver perfil
+                            </Button>
+                          </Link>
                           {match.estadoEmpresa === 'aceptado' && match.estadoUsuario === 'aceptado' ? (
                             <div className="flex flex-col gap-2">
                               <Link href={`/dashboardempresa/mensajes?userId=${match.usuario?.id_usuarios}`}>
@@ -342,8 +346,8 @@ export default function EmpresaMatchesPage() {
                 <Card>
                   <CardContent className="p-8 text-center">
                     <Building2 className="h-12 w-12 text-slate-300 mx-auto mb-3" />
-                    <h3 className="text-base font-semibold text-slate-900">No matches found</h3>
-                    <p className="text-sm text-slate-500 mt-1">Try adjusting your filters</p>
+                    <h3 className="text-base font-semibold text-slate-900">No hay candidatos</h3>
+                    <p className="text-sm text-slate-500 mt-1">Prueba a cambiar los filtros o publica más ofertas</p>
                   </CardContent>
                 </Card>
               )}

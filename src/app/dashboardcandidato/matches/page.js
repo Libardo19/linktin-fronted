@@ -29,6 +29,7 @@ export default function MatchesPage() {
   const { usuario } = useAuth()
   const [ofertasDisponibles, setOfertasDisponibles] = useState([])
   const [misMatches, setMisMatches] = useState([])
+  const [postulaciones, setPostulaciones] = useState([])
   const [scoresMap, setScoresMap] = useState({})
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
@@ -46,14 +47,16 @@ export default function MatchesPage() {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const [ofertasData, matchesData, postulaciones] = await Promise.all([
-          ofertaService.getAll({ estado: 'activa' }),
+        // El backend excluye las ofertas a las que ya respondió (postuladas o descartadas)
+        // y las ordena por compatibilidad con sus habilidades
+        const [ofertasData, matchesData, postulacionesData] = await Promise.all([
+          ofertaService.getAll({ estado: 'activa', excluirPostuladas: true, orden: 'score', limit: 100 }),
           matchService.misMatches(),
           matchService.feedCandidato(),
         ])
-        const likedOfferIds = new Set((postulaciones || []).map(p => p.oferta?.id_ofertas))
-        setOfertasDisponibles((ofertasData || []).filter(o => !likedOfferIds.has(o.id_ofertas)))
+        setOfertasDisponibles(ofertasData || [])
         setMisMatches(matchesData || [])
+        setPostulaciones((postulacionesData || []).filter(p => p.estadoEmpresa === 'pendiente'))
 
         if (usuario?.id) {
           // Cargar reseñas enviadas por el usuario para saber cuáles ya hizo
@@ -87,10 +90,24 @@ export default function MatchesPage() {
     setCurrentIndex(prev => prev + 1)
   }, [])
 
-  const handlePass = useCallback(() => {
+  // Descartar se guarda en el backend para que la oferta no vuelva a aparecer
+  const handlePass = useCallback(async () => {
+    const current = ofertasDisponibles[currentIndex]
+    if (!current) return
     setSwipeDirection('left')
+    try {
+      await matchService.descartar(current.id_ofertas)
+      setLikeError(null)
+    } catch (err) {
+      // 409 = ya la había respondido: igual se avanza
+      if (err.response?.status !== 409) {
+        setLikeError(err.response?.data?.message || 'No se pudo descartar la oferta')
+        setSwipeDirection(null)
+        return
+      }
+    }
     setTimeout(advanceCard, 300)
-  }, [advanceCard])
+  }, [currentIndex, ofertasDisponibles, advanceCard])
 
   const handleInterested = useCallback(async () => {
     const current = ofertasDisponibles[currentIndex]
@@ -106,6 +123,9 @@ export default function MatchesPage() {
       return
     }
     setLikeError(null)
+    matchService.feedCandidato()
+      .then((d) => setPostulaciones((d || []).filter(p => p.estadoEmpresa === 'pendiente')))
+      .catch(() => {})
     setTimeout(advanceCard, 300)
   }, [currentIndex, ofertasDisponibles, scoresMap, advanceCard])
 
@@ -148,15 +168,25 @@ export default function MatchesPage() {
     dragStart.current = null
 
     if (swipeDirection === 'left') {
-      setSwipeDirection('left')
-      setTimeout(advanceCard, 300)
+      handlePass()
     } else if (swipeDirection === 'right') {
       handleInterested()
     } else {
       setDragOffset(0)
       setSwipeDirection(null)
     }
-  }, [dragging, swipeDirection, advanceCard, handleInterested])
+  }, [dragging, swipeDirection, handlePass, handleInterested])
+
+  // Atajos de teclado que se muestran bajo la tarjeta: ← descartar, → aplicar
+  useEffect(() => {
+    const onKey = (e) => {
+      if (swipeDirection || e.target.closest?.('input, textarea, select')) return
+      if (e.key === 'ArrowLeft') handlePass()
+      if (e.key === 'ArrowRight') handleInterested()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [swipeDirection, handlePass, handleInterested])
 
   const onMouseDown = (e) => handleDragStart(e.clientX)
   const onMouseMove = (e) => { if (dragging) handleDragMove(e.clientX) }
@@ -199,7 +229,7 @@ export default function MatchesPage() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc]">
-      <GlobalNavigation activeTab="match" notificationCount={misMatches.length} type="candidato" />
+      <GlobalNavigation activeTab="match" type="candidato" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-24">
         <div className="flex items-center justify-between mb-8">
@@ -249,7 +279,7 @@ export default function MatchesPage() {
                     location={nextOferta.direccion || 'No especificada'}
                     locationType={nextOferta.modalidad || 'No especificada'}
                     salaryRange={nextOferta.pago ? `$${nextOferta.pago}` : 'A convenir'}
-                    matchPercentage={scoresMap[nextOferta.id_ofertas] ?? 85}
+                    matchPercentage={Math.round(scoresMap[nextOferta.id_ofertas] ?? nextOferta.score ?? 0)}
                     description={nextOferta.descripcion || ''}
                     requiredSkills={nextOferta.habilidades_ofertas?.map(h => h.habilidad?.nombre) || []}
                     matchingSkills={[]}
@@ -281,7 +311,7 @@ export default function MatchesPage() {
                     location={currentOferta.direccion || 'No especificada'}
                     locationType={currentOferta.modalidad || 'No especificada'}
                     salaryRange={currentOferta.pago ? `$${currentOferta.pago}` : 'A convenir'}
-                    matchPercentage={scoresMap[currentOferta.id_ofertas] ?? 85}
+                    matchPercentage={Math.round(scoresMap[currentOferta.id_ofertas] ?? currentOferta.score ?? 0)}
                     description={currentOferta.descripcion || ''}
                     requiredSkills={currentOferta.habilidades_ofertas?.map(h => h.habilidad?.nombre) || []}
                     matchingSkills={[]}
@@ -334,10 +364,10 @@ export default function MatchesPage() {
                 <div className="bg-white rounded-2xl border border-slate-200/50 p-5">
                   <div className="flex items-center justify-between mb-4">
                     <h3 className="font-semibold text-slate-900">Tus matches</h3>
-                    <Button variant="ghost" size="sm" className="text-blue-600 gap-1 h-auto py-1 px-2">
-                      Ver todos
+                    <Link href="/dashboardcandidato/mensajes" className="text-blue-600 text-sm flex items-center gap-1">
+                      Mensajes
                       <ChevronRight className="h-3.5 w-3.5" />
-                    </Button>
+                    </Link>
                   </div>
 
                   <div className="space-y-3">
@@ -346,7 +376,7 @@ export default function MatchesPage() {
                       return (
                         <div key={match.id_match} className="flex items-center gap-2 group">
                           <Link
-                            href="/dashboardcandidato/mensajes"
+                            href={`/dashboardcandidato/matches/${match.id_match}`}
                             className="flex items-center gap-3 w-full p-3 rounded-xl hover:bg-slate-50 transition-colors group/link no-underline"
                           >
                             <div className="relative">
@@ -360,7 +390,7 @@ export default function MatchesPage() {
                                 {match.oferta?.perfil_empresa?.nombre || 'Empresa'}
                               </p>
                               <p className="text-xs text-slate-500">
-                                Match · Ir al chat
+                                {match.oferta?.titulo || 'Match'} · Ver detalle
                               </p>
                             </div>
                             <ChevronRight className="h-4 w-4 text-slate-400 opacity-0 group-hover/link:opacity-100 transition-opacity" />
@@ -383,6 +413,27 @@ export default function MatchesPage() {
                         </div>
                       )
                     })}
+                  </div>
+                </div>
+              )}
+
+              {postulaciones.length > 0 && (
+                <div className="mt-4 bg-white rounded-2xl border border-slate-200/50 p-5">
+                  <h3 className="font-semibold text-slate-900 mb-3">Postulaciones en revisión ({postulaciones.length})</h3>
+                  <div className="space-y-1">
+                    {postulaciones.map((p) => (
+                      <Link
+                        key={p.id_match}
+                        href={`/dashboardcandidato/matches/${p.id_match}`}
+                        className="flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-slate-50 text-sm"
+                      >
+                        <span className="truncate">
+                          <span className="font-medium text-slate-900">{p.oferta?.titulo}</span>
+                          <span className="block text-xs text-slate-500">{p.oferta?.perfil_empresa?.nombre}</span>
+                        </span>
+                        <span className="text-xs font-semibold text-blue-600 shrink-0">{Math.round(Number(p.compatibilidad))}%</span>
+                      </Link>
+                    ))}
                   </div>
                 </div>
               )}
