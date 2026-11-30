@@ -159,7 +159,7 @@ export default function CandidatoDashboardPage() {
   if (!perfil) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="home" notificationCount={0} type="candidato" />
+        <GlobalNavigation activeTab="home" type="candidato" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
           <div className="grid grid-cols-12 gap-6">
             <aside className="col-span-3">
@@ -206,7 +206,7 @@ export default function CandidatoDashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="home" notificationCount={5} type="candidato" />
+      <GlobalNavigation activeTab="home" type="candidato" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="grid grid-cols-12 gap-6">

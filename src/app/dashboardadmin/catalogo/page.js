@@ -137,7 +137,7 @@ export default function CatalogoPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="catalogo" notificationCount={0} type="admin" />
+      <GlobalNavigation activeTab="catalogo" type="admin" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="flex items-center justify-between mb-6">

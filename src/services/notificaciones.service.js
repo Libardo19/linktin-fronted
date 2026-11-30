@@ -1,9 +1,15 @@
 import api from "../lib/axios";
 
 export const notificacionesService = {
-    getMisNotificaciones: async () => {
-        const { data } = await api.get("/api/notificaciones");
+    getMisNotificaciones: async (params = {}) => {
+        const { data } = await api.get("/api/notificaciones", { params });
         return data.data;
+    },
+
+    // Lista + contador real de no leídas (el backend lo calcula sobre todas, no solo la página)
+    getResumen: async (params = {}) => {
+        const { data } = await api.get("/api/notificaciones", { params });
+        return { noLeidas: data.noLeidas ?? 0, data: data.data || [] };
     },
 
     marcarLeida: async (id) => {

@@ -20,6 +20,12 @@ export function formatearNotificacion(notif) {
         description: `${payload.empresa || 'La empresa'} rechazó tu postulación en "${payload.oferta || ''}"`,
       }
 
+    case 'match_retirado':
+      return {
+        title: 'Postulación retirada',
+        description: `${payload.candidato || 'Un candidato'} retiró su postulación a "${payload.oferta || ''}"`,
+      }
+
     case 'mensaje_recibido':
       return {
         title: 'Nuevo mensaje',

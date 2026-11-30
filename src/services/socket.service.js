@@ -3,22 +3,29 @@ import Cookies from "js-cookie";
 
 const SOCKET_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3001";
 
+// Un único socket compartido por toda la app (notificaciones y chat)
 let socket = null;
 
 export const getSocket = () => socket;
 
+/**
+ * Devuelve el socket compartido, creándolo si hace falta. Si ya existe (aunque aún esté
+ * conectando) se reutiliza: antes se creaba uno nuevo en cada llamada mientras conectaba.
+ * Los emit hechos antes de conectar quedan en cola y se envían al conectar.
+ */
 export const connectSocket = () => {
-  if (socket?.connected) return socket;
-
   const token = Cookies.get("linktin_token");
   if (!token) return null;
+  if (socket && socket.auth?.token === token) {
+    if (socket.disconnected) socket.connect();
+    return socket;
+  }
+  if (socket) socket.disconnect();
 
   socket = io(SOCKET_URL, {
     auth: { token },
     transports: ["websocket", "polling"],
   });
-
-  socket.on("connect", () => {});
 
   socket.on("connect_error", (err) => {
     console.error("Socket error:", err.message);
@@ -35,25 +42,21 @@ export const disconnectSocket = () => {
 };
 
 export const joinConversacion = (conversacionId) => {
-  if (socket?.connected) {
-    socket.emit("unirse_conversacion", conversacionId);
-  }
+  socket?.emit("unirse_conversacion", conversacionId);
 };
 
-export const sendMessage = (conversacionId, contenido) => {
-  if (socket?.connected) {
-    socket.emit("enviar_mensaje", { conversacionId, contenido });
-  }
+export const sendMessage = (conversacionId, contenido, ack) => {
+  socket?.emit("enviar_mensaje", { conversacionId, contenido }, ack);
+};
+
+export const marcarLeidos = (conversacionId) => {
+  socket?.emit("marcar_leidos", { conversacionId });
 };
 
 export const emitTyping = (conversacionId) => {
-  if (socket?.connected) {
-    socket.emit("escribiendo", { conversacionId });
-  }
+  socket?.emit("escribiendo", { conversacionId });
 };
 
 export const emitStopTyping = (conversacionId) => {
-  if (socket?.connected) {
-    socket.emit("dejo_de_escribir", { conversacionId });
-  }
+  socket?.emit("dejo_de_escribir", { conversacionId });
 };

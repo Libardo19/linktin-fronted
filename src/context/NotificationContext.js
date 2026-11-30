@@ -14,9 +14,8 @@ export function NotificationProvider({ children }) {
   const fetchUnreadCount = useCallback(async () => {
     if (!usuario) return
     try {
-      const data = await notificacionesService.getMisNotificaciones()
-      const list = data?.data || []
-      setUnreadCount(list.filter(n => !n.leido).length)
+      const { noLeidas } = await notificacionesService.getResumen({ limit: 1 })
+      setUnreadCount(noLeidas)
     } catch {
     }
   }, [usuario])

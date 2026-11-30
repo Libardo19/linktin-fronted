@@ -18,10 +18,9 @@ export default function NotificacionesPage() {
 
   const fetchNotificaciones = useCallback(async () => {
     try {
-      const data = await notificacionesService.getMisNotificaciones()
-      const list = data?.data || data || []
+      const { data: list, noLeidas } = await notificacionesService.getResumen({ limit: 50 })
       setNotificaciones(list)
-      setUnreadCount(list.filter((n) => !n.leido).length)
+      setUnreadCount(noLeidas)
     } catch (err) {
       console.error('Error al cargar notificaciones:', err)
       setNotificaciones([])
