@@ -11,6 +11,7 @@ import { Plus, Search, Eye, MapPin, DollarSign, Clock, Building2, Target, Pause,
 import Link from 'next/link'
 import { ofertaService } from '@/services/oferta.service'
 import { empresaService } from '@/services/empresa.service'
+import * as f from '@/utils/formato'
 
 export default function OfertasPage() {
   const [perfil, setPerfil] = useState(null)
@@ -47,7 +48,7 @@ export default function OfertasPage() {
         o.id_ofertas === oferta.id_ofertas ? { ...o, estado: nuevoEstado } : o
       ))
     } catch (err) {
-      console.error('Error al cambiar estado:', err)
+      setError(err.response?.data?.message || 'No se pudo cambiar el estado')
     }
   }
 
@@ -57,7 +58,7 @@ export default function OfertasPage() {
       await ofertaService.remove(id)
       setOfertas(prev => prev.filter(o => o.id_ofertas !== id))
     } catch (err) {
-      console.error('Error al eliminar:', err)
+      setError(err.response?.data?.message || 'No se pudo eliminar la oferta')
     }
   }
 
@@ -84,7 +85,7 @@ export default function OfertasPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="jobs" notificationCount={0} type="empresa" />
+      <GlobalNavigation activeTab="jobs" type="empresa" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="grid grid-cols-12 gap-6">
@@ -163,7 +164,7 @@ export default function OfertasPage() {
                     <div className="flex items-start justify-between">
                       <div className="flex-1">
                         <div className="flex items-center gap-3">
-                          <h3 className="text-lg font-semibold text-slate-900">{oferta.titulo}</h3>
+                          <Link href={`/dashboardempresa/ofertas/${oferta.id_ofertas}`} className="text-lg font-semibold text-slate-900 hover:text-blue-600">{oferta.titulo}</Link>
                           <Badge
                             variant={oferta.estado === 'activa' ? 'success' : oferta.estado === 'pausada' ? 'secondary' : 'destructive'}
                             className="text-xs"
@@ -182,7 +183,7 @@ export default function OfertasPage() {
                           {oferta.modalidad && (
                             <span className="flex items-center gap-1">
                               <Clock className="h-4 w-4" />
-                              {oferta.modalidad}
+                              {f.modalidad(oferta.modalidad)}
                             </span>
                           )}
                         </div>
@@ -198,16 +199,8 @@ export default function OfertasPage() {
 
                       <div className="flex items-center gap-6">
                         <div className="text-center">
-                          <p className="text-lg font-semibold text-slate-900">{oferta.vistas || 0}</p>
-                          <p className="text-xs text-slate-500">Vistas</p>
-                        </div>
-                        <div className="text-center">
                           <p className="text-lg font-semibold text-slate-900">{oferta._count?.matches || 0}</p>
                           <p className="text-xs text-slate-500">Postulaciones</p>
-                        </div>
-                        <div className="text-center">
-                          <p className="text-lg font-semibold text-blue-600">0</p>
-                          <p className="text-xs text-slate-500">Matches</p>
                         </div>
                         <div className="flex gap-1">
                           <Button

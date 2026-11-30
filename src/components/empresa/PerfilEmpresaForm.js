@@ -87,18 +87,18 @@ export default function PerfilEmpresaForm({ perfil, onPerfilActualizado, modo = 
           ubicacion: form.ubicacion,
           website: form.website,
           logo_url: form.logo_url,
-          id_sector: form.id_sector || undefined,
+          id_sector: form.id_sector ? Number(form.id_sector) : undefined,
         })
         onPerfilActualizado(data)
       } else {
-        const empresaId = perfil?.id_empresa || perfil?.id
+        const empresaId = perfil?.id_empresas
         const data = await empresaService.update(empresaId, {
           nombre: form.nombre,
           descripcion: form.descripcion,
           ubicacion: form.ubicacion,
           website: form.website,
           logo_url: form.logo_url,
-          id_sector: form.id_sector || undefined,
+          id_sector: form.id_sector ? Number(form.id_sector) : null,
         })
         onPerfilActualizado(data)
       }

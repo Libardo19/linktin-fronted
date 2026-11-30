@@ -56,7 +56,7 @@ export default function PerfilEmpresaPage() {
   if (!perfil) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="profile" notificationCount={0} type="empresa" />
+        <GlobalNavigation activeTab="profile" type="empresa" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
           <div className="max-w-2xl mx-auto">
             <PerfilEmpresaForm onPerfilActualizado={handlePerfilActualizado} />
@@ -92,7 +92,7 @@ export default function PerfilEmpresaPage() {
   if (editando) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="profile" notificationCount={0} type="empresa" />
+        <GlobalNavigation activeTab="profile" type="empresa" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
           <div className="max-w-2xl mx-auto">
             <Card className="mb-4">
@@ -116,7 +116,7 @@ export default function PerfilEmpresaPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="profile" notificationCount={0} type="empresa" />
+      <GlobalNavigation activeTab="profile" type="empresa" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="grid grid-cols-12 gap-6">
