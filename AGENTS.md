@@ -25,8 +25,9 @@ LinkTin es una **plataforma web de networking profesional** con sistema de empar
 | Base de Datos | PostgreSQL + Prisma ORM |
 | Autenticación | JWT (jsonwebtoken) |
 | Seguridad | bcryptjs, cors, joi validation |
-| Tiempo Real | WebSockets (Socket.IO - por implementar) |
-| Container | Docker (planeado) |
+| Tiempo Real | Socket.IO (chat con autorización por conversación, notificaciones) |
+| Container | Docker Compose en el backend (migra y siembra al arrancar) |
+| IA | Recomendaciones con OpenRouter (backend) |
 
 ### Estructura de Carpetas
 ```
@@ -351,10 +352,10 @@ Archivos a modificar:
 ## 11. Notas Importantes para Desarrolladores
 
 ### ⚠️ Limitaciones Actuales
-- PostgreSQL debe estar corriendo localmente (no hay Docker aún)
 - Prisma Client debe regenerarse tras cambios en schema
-- WebSockets (chat) no implementado aún
-- Sistema de notificaciones no implementado
+- Las rutas de los paneles las protege `src/proxy.js` (convención de Next 16) por rol; el backend vuelve a verificar token, usuario activo y rol en cada petición
+- Habilidades y sectores se eligen del catálogo; solo el admin lo amplía
+- Sin recuperación de contraseña ni bloqueo por intentos fallidos (pendiente)
 - Pasarelas de pago NO incluidas (Freemium solo conceptual)
 - Sin verificación de identidad oficial
 - Sin app móvil nativa (solo web responsive)
