@@ -8,8 +8,10 @@ import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
 import { Search, Shield, UserX, CheckCircle, Users } from 'lucide-react'
 import { adminService } from '@/services/admin.service'
+import { DetalleUsuarioModal } from '@/components/admin/DetalleModal'
 
 export default function UsuariosPage() {
+  const [verId, setVerId] = useState(null)
   const [usuarios, setUsuarios] = useState([])
   const [search, setSearch] = useState('')
   const [cargando, setCargando] = useState(true)
@@ -60,7 +62,7 @@ export default function UsuariosPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="usuarios" notificationCount={0} type="admin" />
+      <GlobalNavigation activeTab="usuarios" type="admin" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="flex items-center justify-between mb-6">
@@ -127,7 +129,7 @@ export default function UsuariosPage() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Ver detalles">
+                          <Button variant="ghost" size="icon" title="Ver detalles" onClick={() => setVerId(u.id_usuarios)}>
                             <Shield className="h-4 w-4" />
                           </Button>
                           {u.activo ? (
@@ -149,6 +151,7 @@ export default function UsuariosPage() {
           </CardContent>
         </Card>
       </main>
+      <DetalleUsuarioModal idUsuario={verId} onClose={() => setVerId(null)} />
     </div>
   )
 }

@@ -8,8 +8,10 @@ import { Badge } from '@/components/ui/Badge'
 import { Input } from '@/components/ui/Input'
 import { Search, Briefcase, Eye, CheckCircle, XCircle } from 'lucide-react'
 import { adminService } from '@/services/admin.service'
+import { DetalleOfertaModal } from '@/components/admin/DetalleModal'
 
 export default function AdminOfertasPage() {
+  const [verId, setVerId] = useState(null)
   const [ofertas, setOfertas] = useState([])
   const [search, setSearch] = useState('')
   const [cargando, setCargando] = useState(true)
@@ -67,7 +69,7 @@ export default function AdminOfertasPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="ofertas" notificationCount={0} type="admin" />
+      <GlobalNavigation activeTab="ofertas" type="admin" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="flex items-center justify-between mb-6">
@@ -123,7 +125,7 @@ export default function AdminOfertasPage() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Ver detalle">
+                          <Button variant="ghost" size="icon" title="Ver detalle" onClick={() => setVerId(o.id_ofertas)}>
                             <Eye className="h-4 w-4" />
                           </Button>
                           {o.estado === 'pausada' || o.estado === 'activa' ? (
@@ -141,6 +143,7 @@ export default function AdminOfertasPage() {
           </CardContent>
         </Card>
       </main>
+      <DetalleOfertaModal idOferta={verId} onClose={() => setVerId(null)} />
     </div>
   )
 }

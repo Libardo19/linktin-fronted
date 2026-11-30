@@ -8,8 +8,10 @@ import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
 import { Search, Building2, Eye, Ban, CheckCircle } from 'lucide-react'
 import { adminService } from '@/services/admin.service'
+import { DetalleUsuarioModal } from '@/components/admin/DetalleModal'
 
 export default function EmpresasPage() {
+  const [verId, setVerId] = useState(null)
   const [empresas, setEmpresas] = useState([])
   const [search, setSearch] = useState('')
   const [cargando, setCargando] = useState(true)
@@ -54,7 +56,7 @@ export default function EmpresasPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="empresas" notificationCount={0} type="admin" />
+      <GlobalNavigation activeTab="empresas" type="admin" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="flex items-center justify-between mb-6">
@@ -119,15 +121,15 @@ export default function EmpresasPage() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Ver perfil">
+                          <Button variant="ghost" size="icon" title="Ver perfil" onClick={() => setVerId(e.usuario?.id_usuarios)}>
                             <Eye className="h-4 w-4" />
                           </Button>
                           {e.usuario?.activo ? (
-                            <Button variant="ghost" size="icon" title="Suspender" onClick={() => handleSuspender(e.usuario.id_usuarios || e.id_empresas)}>
+                            <Button variant="ghost" size="icon" title="Suspender" onClick={() => handleSuspender(e.usuario.id_usuarios)}>
                               <Ban className="h-4 w-4 text-red-500" />
                             </Button>
                           ) : (
-                            <Button variant="ghost" size="icon" title="Activar" onClick={() => handleActivar(e.usuario.id_usuarios || e.id_empresas)}>
+                            <Button variant="ghost" size="icon" title="Activar" onClick={() => handleActivar(e.usuario.id_usuarios)}>
                               <CheckCircle className="h-4 w-4 text-emerald-500" />
                             </Button>
                           )}
@@ -141,6 +143,7 @@ export default function EmpresasPage() {
           </CardContent>
         </Card>
       </main>
+      <DetalleUsuarioModal idUsuario={verId} onClose={() => setVerId(null)} />
     </div>
   )
 }
