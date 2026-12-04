@@ -24,7 +24,18 @@ export function NotificationItem({
   href,
 }) {
   const Icon = icons[type] || Bell
-  const content = (
+  const detalle = (
+    <>
+        <p className={`text-sm ${isUnread ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
+          {title}
+        </p>
+        {description && (
+          <p className="text-xs text-slate-500 mt-0.5">{description}</p>
+        )}
+        <p className="text-xs text-slate-400 mt-1">{timestamp}</p>
+    </>
+  )
+  return (
     <div className={`
       flex items-start gap-3 p-4 hover:bg-slate-50 transition-colors
       ${isUnread ? 'bg-blue-50/50' : ''}
@@ -40,23 +51,14 @@ export function NotificationItem({
       </div>
 
       <div className="flex-1 min-w-0">
-        <p className={`text-sm ${isUnread ? 'font-semibold text-slate-900' : 'text-slate-700'}`}>
-          {title}
-        </p>
-        {description && (
-          <p className="text-xs text-slate-500 mt-0.5">{description}</p>
-        )}
-        <p className="text-xs text-slate-400 mt-1">{timestamp}</p>
+        {href ? <Link href={href} className="block no-underline">{detalle}</Link> : detalle}
       </div>
 
-      {actionLabel && onAction && (
+      {isUnread && actionLabel && onAction && (
         <Button
           variant="ghost"
           size="sm"
-          onClick={(e) => {
-            e.stopPropagation()
-            onAction()
-          }}
+          onClick={onAction}
           className="text-blue-600 hover:text-blue-700 z-10"
         >
           {actionLabel}
@@ -69,13 +71,4 @@ export function NotificationItem({
     </div>
   )
 
-  if (href) {
-    return (
-      <Link href={href} className="block no-underline">
-        {content}
-      </Link>
-    )
-  }
-
-  return content
 }

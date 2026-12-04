@@ -3,6 +3,10 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
+  {
+    files: ['tests/unit/**/*.test.js'],
+    languageOptions: { globals: { describe: 'readonly', test: 'readonly', expect: 'readonly' } },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

@@ -17,7 +17,8 @@
         email,
         password,
         tipo,
-        profileData: { nombre, apellido },
+        nombre,
+        apellido,
     });
     return data.data;
     };

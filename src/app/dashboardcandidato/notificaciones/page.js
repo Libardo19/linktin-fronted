@@ -14,21 +14,20 @@ export default function NotificacionesPage() {
   const [notificaciones, setNotificaciones] = useState([])
   const [loading, setLoading] = useState(true)
   const [activeFilter, setActiveFilter] = useState('all')
-  const { unreadCount, setUnreadCount, fetchUnreadCount } = useNotifications()
+  const { unreadCount, fetchUnreadCount } = useNotifications()
 
   const fetchNotificaciones = useCallback(async () => {
     try {
       const data = await notificacionesService.getMisNotificaciones()
-      const list = data?.data || data || []
+      const list = data.data
       setNotificaciones(list)
-      setUnreadCount(list.filter((n) => !n.leido).length)
     } catch (err) {
       console.error('Error al cargar notificaciones:', err)
       setNotificaciones([])
     } finally {
       setLoading(false)
     }
-  }, [setUnreadCount])
+  }, [])
 
   useEffect(() => {
     fetchNotificaciones()
@@ -43,8 +42,10 @@ export default function NotificacionesPage() {
     }
 
     socket.on('nueva_notificacion', handleNuevaNotificacion)
+    socket.on('connect', handleNuevaNotificacion)
     return () => {
       socket.off('nueva_notificacion', handleNuevaNotificacion)
+      socket.off('connect', handleNuevaNotificacion)
     }
   }, [fetchNotificaciones])
 
@@ -54,7 +55,7 @@ export default function NotificacionesPage() {
       setNotificaciones((prev) =>
         prev.map((n) => (n.id_notificaciones === id ? { ...n, leido: true } : n))
       )
-      setUnreadCount((prev) => Math.max(0, prev - 1))
+      await fetchUnreadCount()
     } catch (err) {
       console.error('Error al marcar como leída:', err)
     }
@@ -64,7 +65,7 @@ export default function NotificacionesPage() {
     try {
       await notificacionesService.marcarTodasLeidas()
       setNotificaciones((prev) => prev.map((n) => ({ ...n, leido: true })))
-      setUnreadCount(0)
+      await fetchUnreadCount()
     } catch (err) {
       console.error('Error al marcar todas como leídas:', err)
     }
@@ -74,7 +75,7 @@ export default function NotificacionesPage() {
     const typeMap = {
       match_aceptado: 'match',
       match_rechazado: 'match',
-      match_nuevo: 'match',
+      nuevo_match: 'match',
       nueva_oferta: 'job',
       oferta_cerrada: 'job',
       postulacion_nueva: 'view',
@@ -116,7 +117,7 @@ export default function NotificacionesPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="notifications" notificationCount={unreadCount} type="candidato" />
+      <GlobalNavigation activeTab="notifications" type="candidato" />
 
       <main className="max-w-[800px] mx-auto px-4 py-6 pt-20">
         <h1 className="text-2xl font-bold text-slate-900 mb-6">Notificaciones</h1>

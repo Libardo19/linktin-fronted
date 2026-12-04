@@ -159,10 +159,10 @@ export default function CandidatoDashboardPage() {
   if (!perfil) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="home" notificationCount={0} type="candidato" />
+        <GlobalNavigation activeTab="home" type="candidato" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
-          <div className="grid grid-cols-12 gap-6">
-            <aside className="col-span-3">
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+            <aside className="hidden lg:block lg:col-span-3">
               <ProfileSidebar 
                 name="Sin nombre"
                 title="Sin título"
@@ -171,7 +171,7 @@ export default function CandidatoDashboardPage() {
                 isOpenToWork={true}
               />
             </aside>
-            <div className="col-span-6 space-y-4">
+            <div className="min-w-0 lg:col-span-6 space-y-4">
               <Card>
                 <CardHeader>
                   <CardTitle>About</CardTitle>
@@ -184,7 +184,7 @@ export default function CandidatoDashboardPage() {
                 </CardContent>
               </Card>
             </div>
-            <aside className="col-span-3 space-y-4">
+            <aside className="hidden lg:block lg:col-span-3 space-y-4">
               <Card>
                 <CardContent className="p-4 text-center">
                   <p className="text-sm text-slate-500 mb-3">¿Te interesan las empresas?</p>
@@ -206,11 +206,11 @@ export default function CandidatoDashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="home" notificationCount={5} type="candidato" />
+      <GlobalNavigation activeTab="home" type="candidato" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
-        <div className="grid grid-cols-12 gap-6">
-          <aside className="col-span-3">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+          <aside className="hidden lg:block lg:col-span-3">
             <ProfileSidebar 
               name={perfil.nombres && perfil.apellidos ? `${perfil.nombres} ${perfil.apellidos}` : 'Sin nombre'}
               title={perfil.biografia ? perfil.biografia.substring(0, 50) : 'Sin título'}
@@ -221,7 +221,7 @@ export default function CandidatoDashboardPage() {
             />
           </aside>
 
-          <div className="col-span-6 space-y-4">
+          <div className="min-w-0 lg:col-span-6 space-y-4">
             {/* ABOUT */}
             <Card>
               <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -494,7 +494,7 @@ export default function CandidatoDashboardPage() {
             </Card>
           </div>
 
-          <aside className="col-span-3 space-y-4">
+          <aside className="hidden lg:block lg:col-span-3 space-y-4">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-semibold flex items-center gap-2">

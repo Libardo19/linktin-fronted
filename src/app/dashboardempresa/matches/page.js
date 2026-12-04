@@ -154,7 +154,7 @@ export default function EmpresaMatchesPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="match" notificationCount={counts.pendiente} type="empresa" />
+      <GlobalNavigation activeTab="match" type="empresa" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="grid grid-cols-12 gap-6">

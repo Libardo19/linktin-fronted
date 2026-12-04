@@ -3,6 +3,7 @@
     import Link from 'next/link'
     import { useRouter } from 'next/navigation'
     import { useAuth } from '../../../context/AuthContext'
+    import { validarRegistro } from '../../../utils/registro'
     import { Check, User, Building2 } from 'lucide-react'
 
     function GoogleIcon() {
@@ -165,19 +166,6 @@
             </div>
         </div>
 
-        {/* Stats */}
-        <div className="relative z-10 flex gap-6 pt-5 border-t border-white/5">
-            {[
-            { num: '50K+', lbl: 'Usuarios registrados' },
-            { num: '98%',  lbl: 'Precisión del matching' },
-            { num: '8.4K', lbl: 'Empleos conectados' },
-            ].map(s => (
-            <div key={s.num}>
-                <div className="font-[Sora] text-xl font-bold text-white">{s.num}</div>
-                <div className="text-[11px] text-slate-600 mt-0.5">{s.lbl}</div>
-            </div>
-            ))}
-        </div>
         </div>
     )
     }
@@ -208,9 +196,8 @@
     const handleSubmit = async (e) => {
         e.preventDefault()
         setError('')
-        if (!email || !password) { setError('Completa todos los campos obligatorios.'); return }
-        if (password !== confirmPwd) { setError('Las contraseñas no coinciden.'); return }
-        if (!terms) { setError('Debes aceptar los términos y condiciones.'); return }
+        const mensaje = validarRegistro({ email, password, confirmPwd, terms })
+        if (mensaje) { setError(mensaje); return }
         setLoading(true)
         try {
         await register({

@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, useEffect, useCallback } from 'react'
+import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import { connectSocket } from '@/services/socket.service'
 import { notificacionesService } from '@/services/notificaciones.service'
 import { useAuth } from './AuthContext'
@@ -10,37 +10,41 @@ const NotificationContext = createContext(null)
 export function NotificationProvider({ children }) {
   const [unreadCount, setUnreadCount] = useState(0)
   const { usuario } = useAuth()
+  const usuarioId = usuario?.id
+  const solicitud = useRef(0)
+  const invalidarSolicitud = useCallback(() => { ++solicitud.current }, [])
 
   const fetchUnreadCount = useCallback(async () => {
-    if (!usuario) return
+    if (!usuarioId) return
+    const actual = ++solicitud.current
     try {
-      const data = await notificacionesService.getMisNotificaciones()
-      const list = data?.data || []
-      setUnreadCount(list.filter(n => !n.leido).length)
+      const { noLeidas } = await notificacionesService.getMisNotificaciones()
+      if (solicitud.current === actual) setUnreadCount(noLeidas)
     } catch {
     }
-  }, [usuario])
+  }, [usuarioId])
 
   useEffect(() => {
-    fetchUnreadCount()
-    if (!usuario) return
+    if (!usuarioId) return
+    let activo = true
+    queueMicrotask(() => {
+      if (activo) fetchUnreadCount()
+    })
 
     const socket = connectSocket()
-    if (!socket) return
-
-    const handleNuevaNotificacion = () => {
-      setUnreadCount(prev => prev + 1)
-    }
-
-    socket.on('nueva_notificacion', handleNuevaNotificacion)
+    socket?.on('nueva_notificacion', fetchUnreadCount)
+    socket?.on('connect', fetchUnreadCount)
 
     return () => {
-      socket.off('nueva_notificacion', handleNuevaNotificacion)
+      activo = false
+      invalidarSolicitud()
+      socket?.off('nueva_notificacion', fetchUnreadCount)
+      socket?.off('connect', fetchUnreadCount)
     }
-  }, [fetchUnreadCount, usuario])
+  }, [fetchUnreadCount, invalidarSolicitud, usuarioId])
 
   return (
-    <NotificationContext.Provider value={{ unreadCount, setUnreadCount, fetchUnreadCount }}>
+    <NotificationContext.Provider value={{ unreadCount: usuarioId ? unreadCount : 0, fetchUnreadCount }}>
       {children}
     </NotificationContext.Provider>
   )

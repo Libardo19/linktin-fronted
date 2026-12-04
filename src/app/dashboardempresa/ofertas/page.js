@@ -84,12 +84,12 @@ export default function OfertasPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="jobs" notificationCount={0} type="empresa" />
+      <GlobalNavigation activeTab="jobs" type="empresa" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Sidebar */}
-          <aside className="col-span-3">
+          <aside className="hidden lg:block lg:col-span-3">
             <CompanySidebar
               companyName={perfil?.nombre || 'Mi Empresa'}
               sector={perfil?.sector?.nombre || perfil?.industria || 'Tecnología'}
@@ -102,9 +102,9 @@ export default function OfertasPage() {
           </aside>
 
           {/* Main Content */}
-          <div className="col-span-9 space-y-6">
+          <div className="min-w-0 lg:col-span-9 space-y-6">
             {/* Header */}
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h1 className="text-2xl font-bold text-slate-900">Ofertas de Trabajo</h1>
                 <p className="text-sm text-slate-500 mt-1">
@@ -120,8 +120,8 @@ export default function OfertasPage() {
             </div>
 
             {/* Search & Filters */}
-            <div className="flex items-center gap-4">
-              <div className="relative flex-1 max-w-md">
+            <div className="flex flex-wrap items-center gap-4">
+              <div className="relative w-full sm:max-w-md sm:flex-1">
                 <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
                   placeholder="Buscar ofertas..."
@@ -130,7 +130,7 @@ export default function OfertasPage() {
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {(['all', 'activa', 'pausada', 'cerrada']).map((status) => (
                   <Button
                     key={status}
@@ -160,9 +160,9 @@ export default function OfertasPage() {
               {filteredOfertas.length > 0 ? filteredOfertas.map((oferta) => (
                 <Card key={oferta.id_ofertas} className="hover:shadow-md transition-shadow">
                   <CardContent className="p-5">
-                    <div className="flex items-start justify-between">
+                    <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="flex-1">
-                        <div className="flex items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
                           <h3 className="text-lg font-semibold text-slate-900">{oferta.titulo}</h3>
                           <Badge
                             variant={oferta.estado === 'activa' ? 'success' : oferta.estado === 'pausada' ? 'secondary' : 'destructive'}
@@ -172,7 +172,7 @@ export default function OfertasPage() {
                           </Badge>
                         </div>
 
-                        <div className="flex items-center gap-4 mt-2 text-sm text-slate-500">
+                        <div className="flex flex-wrap items-center gap-4 mt-2 text-sm text-slate-500">
                           {(oferta.direccion || oferta.perfil_empresa?.ubicacion) && (
                             <span className="flex items-center gap-1">
                               <MapPin className="h-4 w-4" />
@@ -221,10 +221,12 @@ export default function OfertasPage() {
                               <Play className="h-4 w-4 text-emerald-500" />
                             )}
                           </Button>
-                          <Link href={`/dashboardempresa/ofertas/${oferta.id_ofertas}/editar`}>
-                            <Button variant="ghost" size="icon">
-                              <Pencil className="h-4 w-4 text-slate-500" />
-                            </Button>
+                          <Link
+                            href={`/dashboardempresa/ofertas/${oferta.id_ofertas}/editar`}
+                            aria-label={`Editar ${oferta.titulo}`}
+                            className="inline-flex h-10 w-10 items-center justify-center rounded-lg hover:bg-slate-100"
+                          >
+                            <Pencil className="h-4 w-4 text-slate-500" />
                           </Link>
                           <Button
                             variant="ghost"

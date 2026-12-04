@@ -41,7 +41,7 @@ const configSections = [
 export default function ConfigPage() {
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="config" notificationCount={0} type="admin" />
+      <GlobalNavigation activeTab="config" type="admin" />
 
       <main className="max-w-[800px] mx-auto px-4 py-6 pt-20">
         <div className="flex items-center justify-between mb-6">

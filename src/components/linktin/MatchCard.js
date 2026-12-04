@@ -18,7 +18,7 @@ export function MatchCard({
   location = 'No especificada',
   locationType = 'No especificada',
   salaryRange = 'A convenir',
-  matchPercentage = 85,
+  matchPercentage,
   description = '',
   requiredSkills = [],
   matchingSkills = [],
@@ -85,12 +85,12 @@ export function MatchCard({
             </div>
           </div>
 
-          <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full', getMatchBg(matchPercentage))}>
+          {Number.isFinite(matchPercentage) && <div className={cn('flex items-center gap-1.5 px-3 py-1.5 rounded-full', getMatchBg(matchPercentage))}>
             <TrendingUp className="h-4 w-4" style={{ color: getMatchColor(matchPercentage) }} />
             <span className="text-sm font-bold" style={{ color: getMatchColor(matchPercentage) }}>
               {matchPercentage}%
             </span>
-          </div>
+          </div>}
         </div>
 
         <h2 className="text-xl font-bold text-slate-900 mb-3 text-pretty leading-tight">
@@ -116,7 +116,7 @@ export function MatchCard({
           {description}
         </p>
 
-        <div className="mt-auto">
+        {requiredSkills.length > 0 && <div className="mt-auto">
           <p className="text-xs font-medium text-slate-400 mb-2 uppercase tracking-wide">
             Habilidades requeridas
           </p>
@@ -139,10 +139,9 @@ export function MatchCard({
               </Badge>
             )}
           </div>
-        </div>
+        </div>}
       </div>
 
-      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-white to-transparent pointer-events-none" />
     </div>
   )
 }

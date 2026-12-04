@@ -69,7 +69,7 @@ export default function MatchesPage() {
               })
               setScoresMap(map)
             })
-            .catch(err => console.error('Error al cargar recomendaciones:', err))
+            .catch(() => setScoresMap({}))
         }
       } catch (err) {
         setError('Error al cargar ofertas')
@@ -199,7 +199,7 @@ export default function MatchesPage() {
 
   return (
     <div className="min-h-screen bg-[#f8fafc]">
-      <GlobalNavigation activeTab="match" notificationCount={misMatches.length} type="candidato" />
+      <GlobalNavigation activeTab="match" type="candidato" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-24">
         <div className="flex items-center justify-between mb-8">
@@ -249,7 +249,7 @@ export default function MatchesPage() {
                     location={nextOferta.direccion || 'No especificada'}
                     locationType={nextOferta.modalidad || 'No especificada'}
                     salaryRange={nextOferta.pago ? `$${nextOferta.pago}` : 'A convenir'}
-                    matchPercentage={scoresMap[nextOferta.id_ofertas] ?? 85}
+                    matchPercentage={scoresMap[nextOferta.id_ofertas]}
                     description={nextOferta.descripcion || ''}
                     requiredSkills={nextOferta.habilidades_ofertas?.map(h => h.habilidad?.nombre) || []}
                     matchingSkills={[]}
@@ -281,7 +281,7 @@ export default function MatchesPage() {
                     location={currentOferta.direccion || 'No especificada'}
                     locationType={currentOferta.modalidad || 'No especificada'}
                     salaryRange={currentOferta.pago ? `$${currentOferta.pago}` : 'A convenir'}
-                    matchPercentage={scoresMap[currentOferta.id_ofertas] ?? 85}
+                    matchPercentage={scoresMap[currentOferta.id_ofertas]}
                     description={currentOferta.descripcion || ''}
                     requiredSkills={currentOferta.habilidades_ofertas?.map(h => h.habilidad?.nombre) || []}
                     matchingSkills={[]}

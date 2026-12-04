@@ -16,12 +16,12 @@ import ResenasPerfil from '@/components/resenas/ResenasPerfil'
 export default function PerfilEmpresaPage() {
   const { usuario } = useAuth()
   const [perfil, setPerfil] = useState(null)
-  const [ofertas, setOfertas] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [editando, setEditando] = useState(false)
 
   const fetchPerfil = async () => {
+    setError(null)
     try {
       const data = await empresaService.getMiPerfil()
       setPerfil(data)
@@ -53,10 +53,22 @@ export default function PerfilEmpresaPage() {
     )
   }
 
+  if (error && !perfil) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <GlobalNavigation activeTab="profile" type="empresa" />
+        <main className="mx-auto max-w-2xl px-4 pt-24">
+          <p role="alert" className="mb-4 text-slate-700">{error}</p>
+          <Button onClick={fetchPerfil}>Reintentar</Button>
+        </main>
+      </div>
+    )
+  }
+
   if (!perfil) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="profile" notificationCount={0} type="empresa" />
+        <GlobalNavigation activeTab="profile" type="empresa" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
           <div className="max-w-2xl mx-auto">
             <PerfilEmpresaForm onPerfilActualizado={handlePerfilActualizado} />
@@ -92,7 +104,7 @@ export default function PerfilEmpresaPage() {
   if (editando) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="profile" notificationCount={0} type="empresa" />
+        <GlobalNavigation activeTab="profile" type="empresa" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
           <div className="max-w-2xl mx-auto">
             <Card className="mb-4">
@@ -116,12 +128,12 @@ export default function PerfilEmpresaPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="profile" notificationCount={0} type="empresa" />
+      <GlobalNavigation activeTab="profile" type="empresa" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Sidebar - Company Card */}
-          <aside className="col-span-3 space-y-4">
+          <aside className="hidden lg:block lg:col-span-3 space-y-4">
             <CompanySidebar
               companyName={profileData.name}
               sector={profileData.sector}
@@ -165,7 +177,7 @@ export default function PerfilEmpresaPage() {
           </aside>
 
           {/* Main Content */}
-          <div className="col-span-9">
+          <div className="min-w-0 lg:col-span-9">
             {/* Profile Header Card */}
             <Card className="mb-4 overflow-hidden">
               {/* Banner */}

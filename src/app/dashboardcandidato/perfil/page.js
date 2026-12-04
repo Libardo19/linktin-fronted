@@ -30,6 +30,7 @@ export default function PerfilPage() {
   const [skillForm, setSkillForm] = useState({ nombre: '', categoria: '', nivel: 'intermedio' })
 
   const fetchPerfil = async () => {
+    setError(null)
     try {
       const data = await candidatoService.getMiPerfil()
       setPerfil(data)
@@ -112,7 +113,7 @@ export default function PerfilPage() {
     try {
       await candidatoService.addHabilidad(perfil.id_candidato, skillForm)
       setShowSkillModal(false)
-      setSkillForm({ nombre: '', categoria: '', nivel: 3 })
+      setSkillForm({ nombre: '', categoria: '', nivel: 'intermedio' })
       fetchPerfil()
     } catch (err) {
       alert(err.response?.data?.message || 'Error al agregar habilidad')
@@ -136,10 +137,22 @@ export default function PerfilPage() {
     )
   }
 
+  if (error && !perfil) {
+    return (
+      <div className="min-h-screen bg-slate-50">
+        <GlobalNavigation activeTab="profile" type="candidato" />
+        <main className="mx-auto max-w-2xl px-4 pt-24">
+          <p role="alert" className="mb-4 text-slate-700">{error}</p>
+          <Button onClick={fetchPerfil}>Reintentar</Button>
+        </main>
+      </div>
+    )
+  }
+
   if (!perfil) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="profile" notificationCount={0} type="candidato" />
+        <GlobalNavigation activeTab="profile" type="candidato" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
           <div className="max-w-2xl mx-auto">
             <PerfilForm onPerfilCreado={handlePerfilActualizado} />
@@ -150,7 +163,7 @@ export default function PerfilPage() {
   }
 
   const profileData = {
-    name: `${perfil.nombres} ${perfil.apellidos}`,
+    name: [perfil.nombres, perfil.apellidos].filter(Boolean).join(" ").trim() || "Candidato",
     title: perfil.biografia?.substring(0, 50) || 'Sin título',
     location: perfil.ubicacion || 'Sin ubicación',
     profileCompletion: perfil.biografia ? 65 : 30,
@@ -186,7 +199,7 @@ export default function PerfilPage() {
   if (editando) {
     return (
       <div className="min-h-screen bg-slate-50">
-        <GlobalNavigation activeTab="profile" notificationCount={0} type="candidato" />
+        <GlobalNavigation activeTab="profile" type="candidato" />
         <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
           <div className="max-w-2xl mx-auto">
             <Card className="mb-4">
@@ -210,12 +223,12 @@ export default function PerfilPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="profile" notificationCount={0} type="candidato" />
+      <GlobalNavigation activeTab="profile" type="candidato" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Sidebar - Profile Card */}
-          <aside className="col-span-3 space-y-4">
+          <aside className="hidden lg:block lg:col-span-3 space-y-4">
             <ProfileSidebar {...profileData} avatar={profileData.avatar} />
             
             {/* Quick Stats */}
@@ -260,14 +273,14 @@ export default function PerfilPage() {
           </aside>
 
           {/* Main Content */}
-          <div className="col-span-9">
+          <div className="min-w-0 lg:col-span-9">
             {/* Profile Header Card */}
             <Card className="mb-4 overflow-hidden">
               {/* Banner */}
               <div className="h-32 bg-gradient-to-r from-blue-600 via-blue-500 to-blue-400" />
               
               <CardContent className="pt-0 -mt-16 pb-4">
-                <div className="flex items-end justify-between mb-4">
+                <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
                   {/* Avatar */}
                   <div className="relative">
                     <div className="w-32 h-32 rounded-full border-4 border-white bg-slate-100 overflow-hidden">
@@ -276,7 +289,7 @@ export default function PerfilPage() {
                       ) : (
                         <div className="w-full h-full bg-gradient-to-br from-blue-100 to-blue-50 flex items-center justify-center">
                           <span className="text-4xl font-bold text-blue-600">
-                            {(profileData.name || 'U').split(' ').map(n => n[0]).join('').slice(0, 2).toUpperCase()}
+                            {(profileData.name || 'U').split(/\s+/).map(n => n[0]).join('').slice(0, 2).toUpperCase()}
                           </span>
                         </div>
                       )}
@@ -289,7 +302,7 @@ export default function PerfilPage() {
                   </div>
                   
                   {/* Actions */}
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <Button variant="outline" size="sm">
                       <Share2 className="h-4 w-4 mr-1" />
                       Share
@@ -318,7 +331,7 @@ export default function PerfilPage() {
 
             {/* Tabs */}
             <Tabs defaultValue="about" className="space-y-4">
-              <TabsList className="bg-white border border-slate-200">
+              <TabsList className="h-auto max-w-full flex-wrap justify-start border border-slate-200 bg-white">
                 <TabsTrigger value="about">About</TabsTrigger>
                 <TabsTrigger value="experience">Experience</TabsTrigger>
                 <TabsTrigger value="skills">Skills</TabsTrigger>

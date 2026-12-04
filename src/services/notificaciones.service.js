@@ -3,7 +3,7 @@ import api from "../lib/axios";
 export const notificacionesService = {
     getMisNotificaciones: async () => {
         const { data } = await api.get("/api/notificaciones");
-        return data.data;
+        return data;
     },
 
     marcarLeida: async (id) => {

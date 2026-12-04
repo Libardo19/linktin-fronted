@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useEffect, useRef, useCallback } from 'react'
+import { Suspense, useState, useEffect, useRef, useCallback } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import { chatService } from '@/services/chat.service'
 import {
-  connectSocket, getSocket, joinConversacion,
-  sendMessage, emitTyping, emitStopTyping, disconnectSocket,
+  connectSocket, joinConversacion,
+  sendMessage, emitTyping, emitStopTyping,
 } from '@/services/socket.service'
 import { GlobalNavigation } from '@/components/linktin/Navigation'
 import { Input } from '@/components/ui/Input'
@@ -60,6 +60,14 @@ function formatMsgTime(dateStr) {
 }
 
 export default function MensajesPage() {
+  return (
+    <Suspense fallback={<p role="status" className="p-6">Cargando mensajes…</p>}>
+      <PanelMensajes />
+    </Suspense>
+  )
+}
+
+function PanelMensajes() {
   const { usuario } = useAuth()
   const searchParams = useSearchParams()
   const [conversaciones, setConversaciones] = useState([])
@@ -105,25 +113,22 @@ export default function MensajesPage() {
   }, [usuario, searchParams])
 
   useEffect(() => {
-    const socket = connectSocket()
-    return () => { disconnectSocket() }
-  }, [])
-
-  useEffect(() => {
     if (!activeConv?.id) return
-    const socket = getSocket()
-    if (!socket?.connected) return
+    const socket = connectSocket()
+    if (!socket) return
 
     setMensajes([])
     setOtherUserTyping(false)
-    joinConversacion(activeConv.id)
+    const unirse = () => joinConversacion(activeConv.id)
 
-    const onHistorial = (data) => {
+    const onHistorial = (data, { conversacionId } = {}) => {
+      if (conversacionId !== activeConv.id) return
       setMensajes(data || [])
       scrollToBottom()
     }
 
     const onNuevoMensaje = (msg) => {
+      if (msg.conversacionId !== activeConv.id) return
       setMensajes(prev => {
         if (prev.some(m => m.id_mensajes === msg.id_mensajes)) return prev
         return [...prev, msg]
@@ -154,8 +159,12 @@ export default function MensajesPage() {
     socket.on('nuevo_mensaje', onNuevoMensaje)
     socket.on('usuario_escribiendo', onTyping)
     socket.on('usuario_dejo_escribir', onStopTyping)
+    socket.on('connect', unirse)
+    unirse()
 
     return () => {
+      socket.off('connect', unirse)
+      if (socket.connected) socket.emit('salir_conversacion', activeConv.id)
       socket.off('historial_mensajes', onHistorial)
       socket.off('nuevo_mensaje', onNuevoMensaje)
       socket.off('usuario_escribiendo', onTyping)
@@ -259,7 +268,7 @@ export default function MensajesPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="messages" notificationCount={0} type="candidato" />
+      <GlobalNavigation activeTab="messages" type="candidato" />
 
       <main className="max-w-[1440px] mx-auto h-[calc(100vh-56px)] pt-14">
         <div className="flex h-full border-x border-slate-200 bg-white">

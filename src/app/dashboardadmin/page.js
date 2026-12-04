@@ -88,7 +88,7 @@ export default function DashboardAdminPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="dashboard" notificationCount={0} type="admin" />
+      <GlobalNavigation activeTab="dashboard" type="admin" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="flex items-center justify-between mb-6">

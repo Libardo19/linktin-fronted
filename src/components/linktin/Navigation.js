@@ -58,12 +58,11 @@ const adminNavItems = [
   { href: '/dashboardadmin/config', icon: Settings, label: 'Config', active: 'config' },
 ]
 
-export function GlobalNavigation({ activeTab = 'home', notificationCount: _notificationCount, type = 'candidato' }) {
+export function GlobalNavigation({ activeTab = 'home', type = 'candidato' }) {
   const [mobileOpen, setMobileOpen] = useState(false)
   const pathname = usePathname()
   const { logout, usuario } = useAuth()
   const { unreadCount } = useNotifications()
-  const notificationCount = _notificationCount ?? unreadCount
 
   const navItems = type === 'empresa' ? empresaNavItems : type === 'admin' ? adminNavItems : candidateNavItems
 
@@ -108,9 +107,9 @@ export function GlobalNavigation({ activeTab = 'home', notificationCount: _notif
                   >
                     <Icon className={cn('h-4 w-4', isActive && 'text-blue-600')} />
                     <span>{item.label}</span>
-                    {item.active === 'notifications' && notificationCount > 0 && (
-                      <Badge className="ml-1 h-5 min-w-5 px-1" variant="destructive">
-                        {notificationCount}
+                    {item.active === 'notifications' && unreadCount > 0 && (
+                      <Badge data-slot="badge" className="ml-1 h-5 min-w-5 px-1" variant="destructive">
+                        {unreadCount}
                       </Badge>
                     )}
                   </Link>
@@ -164,8 +163,8 @@ export function GlobalNavigation({ activeTab = 'home', notificationCount: _notif
                 >
                   <Icon className="h-5 w-5" />
                   <span>{item.label}</span>
-                  {item.active === 'notifications' && notificationCount > 0 && (
-                    <Badge variant="destructive" className="ml-auto">{notificationCount}</Badge>
+                  {item.active === 'notifications' && unreadCount > 0 && (
+                    <Badge data-slot="badge" variant="destructive" className="ml-auto">{unreadCount}</Badge>
                   )}
                 </Link>
               )

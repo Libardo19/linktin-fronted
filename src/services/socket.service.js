@@ -8,10 +8,11 @@ let socket = null;
 export const getSocket = () => socket;
 
 export const connectSocket = () => {
-  if (socket?.connected) return socket;
 
   const token = Cookies.get("linktin_token");
   if (!token) return null;
+  if (socket?.auth.token === token) return socket.connect();
+  disconnectSocket();
 
   socket = io(SOCKET_URL, {
     auth: { token },

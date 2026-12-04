@@ -170,12 +170,12 @@ export default function EmpresaDashboardPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="home" notificationCount={matches.filter(m => m.estadoUsuario === 'pendiente').length} type="empresa" />
+      <GlobalNavigation activeTab="home" type="empresa" />
       
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
-        <div className="grid grid-cols-12 gap-6">
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
           {/* Left Sidebar - Company Info */}
-          <aside className="col-span-3">
+          <aside className="hidden lg:block lg:col-span-3">
             <CompanySidebar
               companyName={perfil?.nombre || 'Mi Empresa'}
               sector={perfil?.sector?.nombre || perfil?.industria || 'Tecnología'}
@@ -190,7 +190,7 @@ export default function EmpresaDashboardPage() {
           </aside>
 
           {/* Center Content */}
-          <div className="col-span-6 space-y-6">
+          <div className="min-w-0 lg:col-span-6 space-y-6">
             {/* Welcome Banner */}
             <Card className="bg-gradient-to-r from-blue-600 to-blue-800 text-white border-0">
               <CardContent className="p-6">
@@ -447,7 +447,7 @@ export default function EmpresaDashboardPage() {
           </div>
 
           {/* Right Sidebar - Analytics */}
-          <aside className="col-span-3 space-y-6">
+          <aside className="hidden lg:block lg:col-span-3 space-y-6">
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm font-medium flex items-center gap-2">

@@ -27,7 +27,7 @@ export default function MetricasPage() {
 
   return (
     <div className="min-h-screen bg-slate-50">
-      <GlobalNavigation activeTab="metricas" notificationCount={0} type="admin" />
+      <GlobalNavigation activeTab="metricas" type="admin" />
 
       <main className="max-w-[1440px] mx-auto px-4 py-6 pt-20">
         <div className="mb-6">

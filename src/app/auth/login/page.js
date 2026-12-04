@@ -103,18 +103,6 @@ function LeftPanel() {
         </div>
       </div>
 
-      <div className="relative z-10 flex gap-6 pt-5 border-t border-white/[0.05]">
-        {[
-          { num: '50K+', label: 'Usuarios registrados' },
-          { num: '98%', label: 'Precisión del matching' },
-          { num: '8.4K', label: 'Empleos conectados' },
-        ].map(s => (
-          <div key={s.num}>
-            <div className="font-sora text-xl font-bold text-white">{s.num}</div>
-            <div className="text-xs text-slate-400 mt-0.5">{s.label}</div>
-          </div>
-        ))}
-      </div>
     </div>
   )
 }
@@ -216,9 +204,6 @@ export default function LoginPage() {
                 </div>
                 <span className="text-sm">Recordarme</span>
               </button>
-              <Link href="/auth/forgot-password" className="text-sm text-blue-600 font-medium hover:underline">
-                ¿Olvidaste tu contraseña?
-              </Link>
             </div>
 
             {error && (
