@@ -100,7 +100,7 @@ export default function PlatformPreview() {
   const [ref, inView] = useInView()
 
   return (
-    <section className="py-24 px-12 bg-white">
+    <section id="plataforma" className="py-24 px-12 bg-white scroll-mt-16">
       <div className="max-w-6xl mx-auto">
         <div ref={ref} className="grid grid-cols-2 gap-6 mb-24 transition-all duration-600" style={{ opacity: inView ? 1 : 0, transform: inView ? 'translateY(0)' : 'translateY(6)' }}>
           <div className="rounded-2xl overflow-hidden relative min-h-[340px] from-[#0A1525] to-blue-600 flex flex-col justify-end p-8 shadow-2xl">

@@ -9,8 +9,11 @@
     logout as logoutService,
     getMe,
     } from '../services/auth.service'
+    import { disconnectSocket } from '../services/socket.service'
 
     const AuthContext = createContext(null)
+
+    const PANEL = { candidato: '/dashboardcandidato', empresa: '/dashboardempresa', admin: '/dashboardadmin' }
 
     export function AuthProvider({ children }) {
     const [usuario,  setUsuario]  = useState(null)
@@ -34,22 +37,23 @@
         verificarSesion()
     }, [])
 
+    // Redirige al panel del rol; si proxy.js mandó al login con ?next=<ruta del mismo panel>, vuelve a ella
+    const irAlPanel = (tipo) => {
+        const panel = PANEL[tipo] || '/'
+        const next = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('next') : null
+        router.push(next && next.startsWith(panel) ? next : panel)
+    }
+
     const login = async ({ email, password }) => {
         const data = await loginService({ email, password })
         setUsuario(data.usuario)
-        // Redirección según tipo de usuario (incluye admin)
-        if (data.usuario.tipo === 'admin') {
-            router.push('/dashboardadmin')
-        } else if (data.usuario.tipo === 'empresa') {
-            router.push('/dashboardempresa')
-        } else {
-            router.push('/dashboardcandidato')
-        }
+        irAlPanel(data.usuario.tipo)
         return data
     }
 
     const logout = () => {
         logoutService()
+        disconnectSocket()
         setUsuario(null)
         window.location.replace('/')
     }

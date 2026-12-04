@@ -1,5 +1,5 @@
         'use client'
-    import { useState } from 'react'
+    import { useState, useEffect } from 'react'
     import Link from 'next/link'
     import { useRouter } from 'next/navigation'
     import { useAuth } from '../../../context/AuthContext'
@@ -175,6 +175,12 @@
     const router = useRouter()
 
     const [role,        setRole]        = useState('candidato')
+
+    // Permite llegar con el tipo preseleccionado desde la landing (?tipo=empresa)
+    useEffect(() => {
+        const tipo = new URLSearchParams(window.location.search).get('tipo')
+        if (tipo === 'empresa' || tipo === 'candidato') setRole(tipo)
+    }, [])
     const isEmpresa = role === 'empresa'
 
     const [nombre,      setNombre]      = useState('')
@@ -456,9 +462,9 @@
                 </button>
                 <p className="text-xs text-slate-400 leading-relaxed m-0">
                     Acepto los{' '}
-                    <Link href="#" className={`no-underline font-medium ${accentText}`}>Términos y Condiciones</Link>
+                    <Link href="/terminos" target="_blank" className={`no-underline font-medium ${accentText}`}>Términos y Condiciones</Link>
                     {' '}y la{' '}
-                    <Link href="#" className={`no-underline font-medium ${accentText}`}>Política de Privacidad</Link>{' '}
+                    <Link href="/privacidad" target="_blank" className={`no-underline font-medium ${accentText}`}>Política de Privacidad</Link>{' '}
                     de LinkTin.{' '}
                     {isEmpresa
                     ? 'Autorizo el uso de los datos de mi empresa para el proceso de matching.'

@@ -18,6 +18,14 @@
     api.interceptors.response.use(
     (response) => response,
     (error) => {
+        // Cuenta suspendida por un admin: el backend la rechaza aunque el token siga vigente
+        if (error.response?.status === 403 && error.response?.data?.message === "Cuenta suspendida") {
+        Cookies.remove("linktin_token");
+        if (typeof window !== "undefined" && !window.location.pathname.startsWith("/auth/")) {
+            window.location.href = "/auth/login?suspendida=1";
+        }
+        return Promise.reject(error);
+        }
         if (error.response?.status === 401) {
         const hadToken = !!Cookies.get("linktin_token");
         Cookies.remove("linktin_token");

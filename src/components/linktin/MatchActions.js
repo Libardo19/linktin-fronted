@@ -31,6 +31,8 @@ export function MatchActions({
           disabled && 'opacity-50 cursor-not-allowed'
         )}
         onClick={onPass}
+        aria-label="Descartar oferta"
+        title="Descartar"
         onMouseEnter={() => onHoverPass?.(true)}
         onMouseLeave={() => onHoverPass?.(false)}
         disabled={disabled}
@@ -54,6 +56,8 @@ export function MatchActions({
           disabled && 'opacity-50 cursor-not-allowed'
         )}
         onClick={onInterested}
+        aria-label="Me interesa"
+        title="Aplicar"
         onMouseEnter={() => onHoverInterested?.(true)}
         onMouseLeave={() => onHoverInterested?.(false)}
         disabled={disabled}

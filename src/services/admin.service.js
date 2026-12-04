@@ -11,6 +11,26 @@ export const adminService = {
     return data.data;
   },
 
+  getUsuario: async (id) => {
+    const { data } = await api.get(`/api/admin/usuarios/${id}`);
+    return data.data;
+  },
+
+  getConfig: async () => {
+    const { data } = await api.get("/api/admin/config");
+    return data.data; // { valores, campos }
+  },
+
+  guardarConfig: async (valores) => {
+    const { data } = await api.put("/api/admin/config", valores);
+    return data.data;
+  },
+
+  restaurarConfig: async () => {
+    const { data } = await api.post("/api/admin/config/restaurar");
+    return data.data;
+  },
+
   getCandidatos: async () => {
     const { data } = await api.get("/api/admin/candidatos");
     return data.data;

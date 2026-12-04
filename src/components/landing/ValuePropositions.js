@@ -48,7 +48,7 @@ export default function ValuePropositions() {
   const [ref, inView] = useInView()
 
   return (
-    <section className="py-24 px-12 bg-slate-50">
+    <section id="como-funciona" className="py-24 px-12 bg-slate-50 scroll-mt-16">
       <div className="max-w-6xl mx-auto">
         <div ref={ref} className="text-center mb-16 transition-all duration-600" style={{ opacity: inView ? 1 : 0, transform: inView ? 'translateY(0)' : 'translateY(6)' }}>
           <div className="inline-block bg-blue-50 border border-blue-200 rounded-full px-4 py-1.5 mb-4">

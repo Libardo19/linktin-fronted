@@ -18,8 +18,7 @@ export default function NotificacionesEmpresaPage() {
 
   const fetchNotificaciones = useCallback(async () => {
     try {
-      const data = await notificacionesService.getMisNotificaciones()
-      const list = data.data
+      const { data: list } = await notificacionesService.getResumen({ limit: 50 })
       setNotificaciones(list)
     } catch (err) {
       console.error('Error al cargar notificaciones:', err)

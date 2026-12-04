@@ -8,6 +8,7 @@ const dashboards = new Map([
 
 export async function proxy(request) {
   const login = new URL('/auth/login', request.url)
+  login.searchParams.set('next', request.nextUrl.pathname + request.nextUrl.search)
   const token = request.cookies.get('linktin_token')?.value
   if (!token) return NextResponse.redirect(login)
 

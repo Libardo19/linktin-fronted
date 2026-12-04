@@ -3,12 +3,16 @@
 
     const TOKEN_EXPIRY_DAYS = 7;
 
-    export const login = async ({ email, password }) => {
-    const { data } = await api.post("/api/auth/login", { email, password });
-    Cookies.set("linktin_token", data.data.token, {
+    const guardarToken = (token) =>
+    Cookies.set("linktin_token", token, {
         expires: TOKEN_EXPIRY_DAYS,
         sameSite: "strict",
     });
+
+
+    export const login = async ({ email, password }) => {
+    const { data } = await api.post("/api/auth/login", { email, password });
+    guardarToken(data.data.token);
     return data.data; // { token, usuario: { id, email, tipo } }
     };
 

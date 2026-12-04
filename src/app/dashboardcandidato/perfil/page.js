@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/Tabs'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/Dialog'
 import { Pencil, Settings, Share2, Building2, GraduationCap, Award, ExternalLink, Plus, Trash2 } from 'lucide-react'
 import { candidatoService } from '@/services/candidato.service'
+import { habilidadService } from '@/services/habilidades.service'
 import { useAuth } from '@/context/AuthContext'
 import PerfilForm from '@/components/candidato/PerfilForm'
 import ResenasPerfil from '@/components/resenas/ResenasPerfil'
@@ -27,7 +28,13 @@ export default function PerfilPage() {
   const [showSkillModal, setShowSkillModal] = useState(false)
   const [expForm, setExpForm] = useState({ empresa: '', cargo: '', anio_inicio: '', anio_fin: '' })
   const [eduForm, setEduForm] = useState({ institucion: '', titulo: '', anio_inicio: '', anio_fin: '' })
-  const [skillForm, setSkillForm] = useState({ nombre: '', categoria: '', nivel: 'intermedio' })
+  const [skillForm, setSkillForm] = useState({ id_habilidades: '', nivel: 'intermedio' })
+  const [catalogo, setCatalogo] = useState([])
+
+  // Las habilidades se eligen del catálogo (solo el admin lo amplía)
+  useEffect(() => {
+    habilidadService.getAll().then((d) => setCatalogo(d || [])).catch(() => setCatalogo([]))
+  }, [])
 
   const fetchPerfil = async () => {
     setError(null)
@@ -111,9 +118,12 @@ export default function PerfilPage() {
   const handleAddHabilidad = async (e) => {
     e.preventDefault()
     try {
-      await candidatoService.addHabilidad(perfil.id_candidato, skillForm)
+      await candidatoService.addHabilidad(perfil.id_candidato, {
+        id_habilidades: Number(skillForm.id_habilidades),
+        nivel: skillForm.nivel,
+      })
       setShowSkillModal(false)
-      setSkillForm({ nombre: '', categoria: '', nivel: 'intermedio' })
+      setSkillForm({ id_habilidades: '', nivel: 'intermedio' })
       fetchPerfil()
     } catch (err) {
       alert(err.response?.data?.message || 'Error al agregar habilidad')
@@ -555,12 +565,22 @@ export default function PerfilPage() {
             </DialogHeader>
             <form onSubmit={handleAddHabilidad} className="space-y-4 mt-4">
               <div>
-                <Label htmlFor="skill-nombre">Nombre</Label>
-                <Input id="skill-nombre" value={skillForm.nombre} onChange={(e) => setSkillForm({ ...skillForm, nombre: e.target.value })} required />
-              </div>
-              <div>
-                <Label htmlFor="skill-categoria">Categoría</Label>
-                <Input id="skill-categoria" value={skillForm.categoria} onChange={(e) => setSkillForm({ ...skillForm, categoria: e.target.value })} placeholder="Ej: Frontend, Backend, Diseño" />
+                <Label htmlFor="skill-nombre">Habilidad</Label>
+                <select
+                  id="skill-nombre"
+                  required
+                  value={skillForm.id_habilidades}
+                  onChange={(e) => setSkillForm({ ...skillForm, id_habilidades: e.target.value })}
+                  className="flex h-10 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                >
+                  <option value="">Selecciona del catálogo...</option>
+                  {catalogo
+                    .filter((h) => !perfil?.habilidadEmpleados?.some((he) => he.habilidad?.id_habilidades === h.id_habilidades))
+                    .map((h) => (
+                      <option key={h.id_habilidades} value={h.id_habilidades}>{h.nombre}{h.categoria ? ` · ${h.categoria}` : ''}</option>
+                    ))}
+                </select>
+                <p className="text-xs text-slate-400 mt-1">¿No encuentras una habilidad? Pide al administrador que la agregue al catálogo.</p>
               </div>
               <div>
                 <Label htmlFor="skill-nivel">Nivel</Label>

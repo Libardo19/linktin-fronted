@@ -40,8 +40,8 @@
             <Link href="/auth/register" className="no-underline px-8 py-3.5 bg-blue-600 text-white rounded-xl text-sm font-bold font-sora shadow-xl shadow-blue-500/50 hover:bg-blue-700 hover:-translate-y-0.5 transition">
                 Empezar gratis hoy
             </Link>
-            <Link href="#" className="no-underline px-7 py-3.5 border border-white/20 text-white/80 rounded-xl text-sm font-semibold font-sora bg-white/5 hover:border-white/40 hover:text-white transition">
-                Ver demo
+            <Link href="#plataforma" className="no-underline px-7 py-3.5 border border-white/20 text-white/80 rounded-xl text-sm font-semibold font-sora bg-white/5 hover:border-white/40 hover:text-white transition">
+                Ver la plataforma
             </Link>
             </div>
 

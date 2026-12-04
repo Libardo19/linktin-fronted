@@ -18,7 +18,7 @@ export function NotificationProvider({ children }) {
     if (!usuarioId) return
     const actual = ++solicitud.current
     try {
-      const { noLeidas } = await notificacionesService.getMisNotificaciones()
+      const { noLeidas } = await notificacionesService.getResumen({ limit: 1 })
       if (solicitud.current === actual) setUnreadCount(noLeidas)
     } catch {
     }

@@ -68,7 +68,7 @@ export default function EmpresaDashboardPage() {
       title: m.usuario?.perfil_candidato?.biografia?.substring(0, 30) || 'Candidato',
       university: m.usuario?.perfil_candidato?.educacion_candidatos?.[0]?.institucion || 'Universidad',
       location: m.usuario?.perfil_candidato?.ubicacion || 'Ubicación',
-      matchPercentage: Math.round(m.compatibilidad || 85),
+      matchPercentage: Math.round(Number(m.compatibilidad) || 0),
       skills: m.oferta?.habilidades_ofertas?.map(h => h.habilidad?.nombre).filter(Boolean) || [],
     }))
 
@@ -81,7 +81,7 @@ export default function EmpresaDashboardPage() {
         name: m.usuario?.perfil_candidato?.nombres
           ? `${m.usuario.perfil_candidato.nombres.split(' ')[0]} ${(m.usuario.perfil_candidato.apellidos || '').split(' ')[0]}`
           : 'Candidato',
-        matchPercentage: Math.round(m.compatibilidad || 85),
+        matchPercentage: Math.round(Number(m.compatibilidad) || 0),
       })),
     inReview: matches
       .filter(m => m.estadoUsuario === 'aceptado' && m.estadoEmpresa !== 'aceptado')
@@ -91,7 +91,7 @@ export default function EmpresaDashboardPage() {
         name: m.usuario?.perfil_candidato?.nombres
           ? `${m.usuario.perfil_candidato.nombres.split(' ')[0]} ${(m.usuario.perfil_candidato.apellidos || '').split(' ')[0]}`
           : 'Candidato',
-        matchPercentage: Math.round(m.compatibilidad || 85),
+        matchPercentage: Math.round(Number(m.compatibilidad) || 0),
       })),
     interview: matches
       .filter(m => m.estadoUsuario === 'aceptado' && m.estadoEmpresa === 'aceptado')
@@ -101,7 +101,7 @@ export default function EmpresaDashboardPage() {
         name: m.usuario?.perfil_candidato?.nombres
           ? `${m.usuario.perfil_candidato.nombres.split(' ')[0]} ${(m.usuario.perfil_candidato.apellidos || '').split(' ')[0]}`
           : 'Candidato',
-        matchPercentage: Math.round(m.compatibilidad || 85),
+        matchPercentage: Math.round(Number(m.compatibilidad) || 0),
       })),
   }
 

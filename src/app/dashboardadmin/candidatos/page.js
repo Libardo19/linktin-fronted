@@ -8,8 +8,10 @@ import { Input } from '@/components/ui/Input'
 import { Badge } from '@/components/ui/Badge'
 import { Search, Users, Eye, Ban, CheckCircle } from 'lucide-react'
 import { adminService } from '@/services/admin.service'
+import { DetalleUsuarioModal } from '@/components/admin/DetalleModal'
 
 export default function CandidatosPage() {
+  const [verId, setVerId] = useState(null)
   const [candidatos, setCandidatos] = useState([])
   const [search, setSearch] = useState('')
   const [cargando, setCargando] = useState(true)
@@ -123,15 +125,15 @@ export default function CandidatosPage() {
                       </td>
                       <td className="py-3 px-4 text-right">
                         <div className="flex items-center justify-end gap-1">
-                          <Button variant="ghost" size="icon" title="Ver perfil">
+                          <Button variant="ghost" size="icon" title="Ver perfil" onClick={() => setVerId(c.usuario?.id_usuarios)}>
                             <Eye className="h-4 w-4" />
                           </Button>
                           {c.usuario?.activo ? (
-                            <Button variant="ghost" size="icon" title="Suspender" onClick={() => handleSuspender(c.id_candidato)}>
+                            <Button variant="ghost" size="icon" title="Suspender" onClick={() => handleSuspender(c.usuario.id_usuarios)}>
                               <Ban className="h-4 w-4 text-red-500" />
                             </Button>
                           ) : (
-                            <Button variant="ghost" size="icon" title="Activar" onClick={() => handleActivar(c.id_candidato)}>
+                            <Button variant="ghost" size="icon" title="Activar" onClick={() => handleActivar(c.usuario.id_usuarios)}>
                               <CheckCircle className="h-4 w-4 text-emerald-500" />
                             </Button>
                           )}
@@ -145,6 +147,7 @@ export default function CandidatosPage() {
           </CardContent>
         </Card>
       </main>
+      <DetalleUsuarioModal idUsuario={verId} onClose={() => setVerId(null)} />
     </div>
   )
 }
